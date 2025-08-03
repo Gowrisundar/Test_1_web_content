@@ -1,0 +1,23 @@
+---
+- name: Apache install yml
+  hosts: dev
+  become: true
+  tasks:
+    - name: copy content to blue server
+      ansible.builtin.copy:
+        content: "Welcome to Blue Server"
+        dest: /var/www/html/index.html
+      tags: [never, blue]
+      notify: service_restart
+    - name: copy content to green server
+      ansible.builtin.copy:
+        content: " Welcome to green server"
+        dest: /var/www/html/index.html
+      tags: [never, green]
+      notify: service_restart
+  handlers:
+    - name: service_restart
+      ansible.builtin.service:
+        name: httpd
+        state: restarted
+        enabled: yes
